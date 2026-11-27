@@ -1,0 +1,6 @@
+# Python packages this project needs.
+# Install them with:  .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+google-genai      # talks to Google's Gemini AI model
+python-dotenv     # loads secret settings from the .env file
+streamlit         # builds the web app interface (used later)

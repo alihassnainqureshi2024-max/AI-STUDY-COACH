@@ -1,0 +1,9 @@
+# --- Secrets: NEVER upload these ---
+.env
+
+# --- Virtual environment: too big and machine-specific to upload ---
+.venv/
+
+# --- Python junk files ---
+__pycache__/
+*.pyc
