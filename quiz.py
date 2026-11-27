@@ -54,7 +54,7 @@ def make_client():
     """
     load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY")
-    model = os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"  # fall back to a sensible model
+    model = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"  # fall back to a sensible model
 
     if not api_key or api_key == "PASTE_YOUR_KEY_HERE":
         print("No API key found.")
