@@ -4,6 +4,9 @@
 # --- Virtual environment: too big and machine-specific to upload ---
 .venv/
 
+# --- Personal data: your own quiz scores, not for sharing ---
+progress.db
+
 # --- Python junk files ---
 __pycache__/
 *.pyc

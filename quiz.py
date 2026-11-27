@@ -21,6 +21,8 @@ from dotenv import load_dotenv          # reads the .env file (our key + model)
 from google import genai                # the Gemini library
 from google.genai import errors, types  # errors = Gemini error types; types = settings
 
+import progress                         # our own Step 2 module: saves scores to progress.db
+
 
 # ---------------------------------------------------------------------------
 # The topic list, taken straight from DESIGN.md.
@@ -371,7 +373,47 @@ def show_results(topic, results):
 
 
 # ---------------------------------------------------------------------------
-# 8. Tie everything together
+# 8. Save the result and show a short progress summary (Step 2)
+# ---------------------------------------------------------------------------
+def record_progress(topic, results):
+    """Save this quiz to the database and print how the topic is going."""
+    score = sum(1 for r in results if r["is_correct"])
+    total = len(results)
+
+    # Build a small record of the questions that were missed (to store).
+    wrong = [
+        {
+            "question": r["question"]["question"],
+            "your_answer": r["your_answer"],
+            "correct_option": r["question"]["correct_option"],
+        }
+        for r in results if not r["is_correct"]
+    ]
+
+    # Saving should never crash the quiz, so guard it.
+    try:
+        progress.save_result(topic, score, total, wrong)
+        stats = progress.get_topic_stats(topic)
+        weak = progress.get_weak_topics()
+        mastered = progress.get_mastered_topics()
+    except Exception:
+        print("\n(Note: your progress could not be saved this time.)")
+        return
+
+    # A friendly one-line-per-fact summary.
+    print("-" * 50)
+    print("YOUR PROGRESS")
+    print(f"  {topic}: {stats['attempts']} quiz(zes) taken, "
+          f"average {stats['average']}%  [{stats['status'].upper()}]")
+    if mastered:
+        print("  Mastered so far: " + ", ".join(mastered))
+    if weak:
+        print("  Needs more work: " + ", ".join(weak))
+    print("-" * 50)
+
+
+# ---------------------------------------------------------------------------
+# 9. Tie everything together
 # ---------------------------------------------------------------------------
 def main():
     print("=" * 50)
@@ -393,6 +435,7 @@ def main():
 
     results = ask_questions(quiz)
     show_results(topic, results)
+    record_progress(topic, results)  # Step 2: save score + show progress
 
 
 # This runs main() only when you start the file directly (not when imported).
