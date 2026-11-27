@@ -1,4 +1,4 @@
-"""
+r"""
 A tiny test to check that our Gemini connection works.
 It sends one message to the AI and prints the reply.
 
